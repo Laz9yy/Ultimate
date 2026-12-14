@@ -1,0 +1,39 @@
+
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/BigWorkDemoTest
+    username: root
+    password: Yr13541192308
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  #配置文件上传限制 限制阿里云的图片上传
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 100MB
+#配置驼峰转换以及输出 mybatis的预编译语句
+mybatis:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+jwt:
+  distribute:
+    signKey: xiaoyuandiancanxitong
+    expireTime: 43200000
+
+#配置阿里云的oss上传配置的静态资源
+aliyun:
+  oss:
+    endpoint: https://oss-cn-beijing.aliyuncs.com
+    accessKeyId: LTAI5t9StdsTeusFS9T666VJ
+    accessKeySecret: IQGJbKJYhqa2eN195vBIMmzDzbKtC3
+    bucketName: web-test1001
+
+# 食堂负责人（管理员模式）固定凭据：不建 user 记录、不占 role_id，
+# 独立于买家/商家/骑手的 JWT 权限体系，可用环境变量覆盖
+admin-mode:
+  username: ${ADMIN_MODE_USERNAME:canteen}
+  password: ${ADMIN_MODE_PASSWORD:canteen@2026}
+  session-minutes: 120
+  max-login-failures: 5
+  lock-minutes: 10

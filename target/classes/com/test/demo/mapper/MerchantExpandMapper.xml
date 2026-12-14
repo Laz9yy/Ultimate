@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.demo.mapper.MerchantExpandMapper">
+    <insert id="insertExpand">
+        <if test="merchantId!=null">
+            insert into merchant_expand(merchant_id,merchant_name, merchant_role, background_image, position, phone_number)
+                VALUE (#{merchantId},#{merchantName},#{merchantRole},#{backgroundImage},#{position},#{phoneNumber});
+        </if>
+    </insert>
+    <update id="updateOrderSum">
+        update merchant_expand
+        <set>
+            <if test="orderSum!=null and orderSum.compare(0)>0">
+                order_sum=#{orderSum}
+            </if>
+        </set>
+        where merchant_id=#{merchantId};
+    </update>
+    <update id="updateExpand">
+        <if test="merchantId!=null">
+            update merchant_expand
+            <set>
+                <if test="merchantName!=null">
+                    merchant_name=#{merchantName},
+                </if>
+                <if test="merchantRole!=null">
+                    merchant_role=#{merchantRole},
+                </if>
+                <if test="backgroundImage!=null">
+                    background_image=#{backgroundImage},
+                </if>
+                <if test="phoneNumber!=null">
+                    phone_number=#{phoneNumber}
+                </if>
+            </set>
+            where merchant_id=#{merchantId};
+        </if>
+    </update>
+
+    <select id="selectMerchantIdByMerchantName" resultType="java.lang.Integer">
+        select merchant_id from merchant_expand
+        where merchant_name like concat('%',#{merchantName},'%');
+    </select>
+    <select id="selectOrderSumByMerchantId" resultType="java.lang.Integer">
+        select order_sum from merchant_expand
+        where merchant_id=#{merchantId};
+    </select>
+    <select id="selectByMerchantId" resultType="com.test.demo.pojo.MerchantExpand">
+        select * from merchant_expand
+        where merchant_id=#{merchantId};
+    </select>
+</mapper>

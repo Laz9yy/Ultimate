@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.demo.mapper.DishOrderMapper">
+
+    <insert id="insertDishOrder" useGeneratedKeys="true" keyProperty="orderId">
+        insert into dish_order(user_id, merchant_id, sum_price, remark, address,
+                               delivery_type, delivery_fee, building_no, pickup_time, pickup_code) VALUE
+            (#{userId},#{merchantId},#{sumPrice},#{remark},#{address},
+             #{deliveryType},#{deliveryFee},#{buildingNo},#{pickupTime},#{pickupCode});
+    </insert>
+    <update id="updateStatus">
+        update dish_order set status=#{status},finish_at=#{finishAt}
+        where order_id=#{orderId};
+    </update>
+    <delete id="deleteByOrderId">
+        delete from dish_order
+        where order_id=#{orderId};
+    </delete>
+    <select id="selectSumPriceByOrderId" resultType="java.math.BigDecimal">
+        select sum_price from dish_order
+        where order_id=#{orderId};
+    </select>
+    <select id="selectOrderStatusByOrderId" resultType="java.lang.Short">
+        select status from dish_order
+        where order_id=#{orderId};
+    </select>
+    <select id="selectByCondition" resultType="com.test.demo.pojo.DishOrder">
+        select * from dish_order
+        <where>
+            user_id=#{userId}
+            <if test="merchantIds!=null and merchantIds.size()>0">
+             and merchant_id in
+                <foreach collection="merchantIds" item="id" open="(" separator="," close=")">
+                    #{id}
+                </foreach>
+            </if>
+        </where>
+        order by order_id desc
+    </select>
+    <select id="selectMerchantIdByOrderId" resultType="java.lang.Integer">
+        select merchant_id from dish_order
+        where order_id=#{orderId};
+    </select>
+    <select id="selectByMerchantId" resultType="com.test.demo.pojo.DishOrder">
+        select * from dish_order
+        where merchant_id=#{merchantId}
+        order by order_id desc
+    </select>
+    <select id="selectByOrderId" resultType="com.test.demo.pojo.DishOrder">
+        select * from dish_order
+        where order_id=#{orderId}
+    </select>
+
+    <!-- ===== 骑手配送 ===== -->
+    <select id="selectHallOrders" resultType="com.test.demo.pojo.DishOrder">
+        select * from dish_order
+        where delivery_type = 1
+          and rider_id is null
+          and rider_status = 0
+          and status in (2, 3)
+        order by created_at asc, order_id asc
+    </select>
+
+    <select id="selectActiveByRider" resultType="com.test.demo.pojo.DishOrder">
+        select * from dish_order
+        where rider_id = #{riderId}
+          and rider_status in (1, 2)
+        order by (building_no is null), building_no asc, order_id asc
+    </select>
+
+    <select id="selectHistoryByRider" resultType="com.test.demo.pojo.DishOrder">
+        select * from dish_order
+        where rider_id = #{riderId}
+          and rider_status = 3
+        order by delivered_at desc, order_id desc
+        limit #{limit}
+    </select>
+
+    <select id="countActiveByRider" resultType="int">
+        select count(*) from dish_order
+        where rider_id = #{riderId}
+          and rider_status in (1, 2)
+    </select>
+
+    <update id="claimOrder">
+        update dish_order
+        set rider_id = #{riderId},
+            dispatch_type = #{dispatchType},
+            rider_status = 1,
+            accepted_at = #{acceptedAt}
+        where order_id = #{orderId}
+          and rider_id is null
+          and delivery_type = 1
+          and status in (2, 3)
+    </update>
+
+    <update id="updateRiderStatus">
+        update dish_order
+        set rider_status = #{riderStatus},
+            delivered_at = #{deliveredAt}
+        where order_id = #{orderId}
+          and rider_id = #{riderId}
+          and rider_status = #{riderStatus} - 1
+    </update>
+
+    <select id="selectRiderStats" resultType="com.test.demo.pojo.RiderStat">
+        select u.id as riderId,
+               u.username,
+               u.name,
+               u.wallet,
+               (select count(*) from dish_order o
+                 where o.rider_id = u.id and o.rider_status in (1, 2)) as activeCount,
+               (select count(*) from dish_order o
+                 where o.rider_id = u.id and o.rider_status = 3
+                   and date(o.delivered_at) = curdate()) as todayCount
+        from user u
+        where u.role_id = 3
+        order by u.id
+    </select>
+    <select id="selectPrepStats" resultType="com.test.demo.pojo.PrepStat">
+        select op.dish_name                as dishName,
+               sum(op.dish_num)            as totalQty,
+               count(distinct op.order_id) as orderCount
+        from order_preview op
+        join dish_order o on o.order_id = op.order_id
+        where o.merchant_id = #{merchantId}
+          and o.status in (2, 3)
+          and date(o.created_at) = curdate()
+        group by op.dish_name
+        order by totalQty desc
+    </select>
+    <select id="selectSalesDaily" resultType="com.test.demo.pojo.SalesDaily">
+        select date_format(created_at, '%m-%d') as date,
+               count(*)                          as orderCount,
+               sum(sum_price)                    as amount
+        from dish_order
+        where merchant_id = #{merchantId}
+          and status = 4
+          and created_at &gt;= date_sub(curdate(), interval #{days} day)
+        group by date_format(created_at, '%m-%d')
+        order by min(created_at)
+    </select>
+
+    <select id="selectSalesDishes" resultType="com.test.demo.pojo.SalesDish">
+        select op.dish_name           as dishName,
+               sum(op.dish_num)       as qty,
+               sum(op.dish_sum_price) as amount
+        from order_preview op
+        join dish_order o on o.order_id = op.order_id
+        where o.merchant_id = #{merchantId}
+          and o.status = 4
+          and o.created_at &gt;= date_sub(curdate(), interval #{days} day)
+        group by op.dish_name
+        order by qty desc
+        limit #{limit}
+    </select>
+</mapper>

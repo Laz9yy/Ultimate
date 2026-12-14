@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.demo.mapper.FavoriteMapper">
+
+    <insert id="insertIgnore">
+        insert ignore into favorite(user_id, dish_id, merchant_id, created_at)
+        values (#{userId}, #{dishId}, #{merchantId}, now())
+    </insert>
+
+    <delete id="delete">
+        delete from favorite where user_id = #{userId} and dish_id = #{dishId}
+    </delete>
+
+    <select id="count" resultType="int">
+        select count(*) from favorite where user_id = #{userId} and dish_id = #{dishId}
+    </select>
+
+    <select id="selectDishIds" resultType="java.lang.Integer">
+        select dish_id from favorite where user_id = #{userId}
+    </select>
+
+    <select id="selectByUser" resultType="com.test.demo.pojo.FavoriteDish">
+        select d.dish_id, d.dish_name, d.price, d.image,
+               d.merchant_id, m.merchant_name, f.created_at
+        from favorite f
+        join dish d on d.dish_id = f.dish_id
+        left join merchant_expand m on m.merchant_id = d.merchant_id
+        where f.user_id = #{userId}
+        order by f.id desc
+    </select>
+</mapper>

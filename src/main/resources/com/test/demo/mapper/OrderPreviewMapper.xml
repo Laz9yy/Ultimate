@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.demo.mapper.OrderPreviewMapper">
+
+
+    <insert id="insertOrderPreviewDish">
+        insert into order_preview(order_id, user_id, merchant_id, dish_id, dish_num, dish_sum_price, dish_image,dish_name) VALUE
+        (#{orderId},#{userId},#{merchantId},#{dishId},#{dishNum},#{dishSumPrice},#{dishImage},#{dishName});
+    </insert>
+    <delete id="deleteDishByOrderId">
+        delete from order_preview
+        where order_id=#{orderPreview};
+    </delete>
+    <select id="selectOrderDishesByOrderId" resultType="com.test.demo.pojo.OrderDishes">
+        select dish_id,dish_name, dish_num, dish_sum_price, dish_image from order_preview
+        where order_id=#{orderId}
+    </select>
+</mapper>

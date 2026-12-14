@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.demo.mapper.MerchantMapper">
+    <select id="selectDishesByMerchantId" resultType="com.test.demo.pojo.Dish">
+        select * from dish
+        <where>
+            <if test="merchantId!=null">
+                merchant_id=#{merchantId}
+            </if>
+                and status=1
+        </where>
+        order by updated_at desc
+    </select>
+</mapper>

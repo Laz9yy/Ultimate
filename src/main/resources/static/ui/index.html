@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>校园点餐</title>
+  <link rel="stylesheet" href="css/style.css?v=20261117d">
+</head>
+<body>
+  <header class="topbar">
+    <button id="backBtn" class="icon-btn hidden" aria-label="返回">‹</button>
+    <div class="topbar-title" id="topbarTitle">校园点餐</div>
+    <div class="topbar-right">
+      <button id="logoutBtn" class="icon-btn hidden" aria-label="退出">退出</button>
+      <div id="userAvatar" class="avatar hidden" title="个人中心"></div>
+    </div>
+  </header>
+
+  <main id="app" class="container"></main>
+
+  <nav id="navbar" class="navbar hidden"></nav>
+  <div id="modal-root"></div>
+  <div id="toast-root"></div>
+
+  <script src="js/api.js?v=20261117d"></script>
+  <script src="js/app.js?v=20261117d"></script>
+</body>
+</html>

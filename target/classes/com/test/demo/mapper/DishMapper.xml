@@ -1,0 +1,94 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.demo.mapper.DishMapper">
+
+    <insert id="insertDish" useGeneratedKeys="true" keyProperty="dishId">
+        insert into dish (dish_name, tags, merchant_id, price, image, status, stock, updated_at, renew_at)
+            VALUE (#{dishName},#{tags},#{merchantId},#{price},#{image},#{status},#{stock},#{updatedAt},#{renewAt});
+    </insert>
+    <update id="updateStatus">
+        update dish set status=#{status}
+        where dish_id=#{dishId};
+    </update>
+    <update id="updateDish">
+        <if test="dishId!=null and renewAt!=null">
+            update dish
+            <set>
+                <if test="dishName!=null">
+                    dish_name=#{dishName},
+                </if>
+                <if test="tags!=null">
+                    tags=#{tags},
+                </if>
+                <if test="price!=null">
+                    price=#{price},
+                </if>
+                <if test="image!=null">
+                    image=#{image},
+                </if>
+                <if test="stock!=null">
+                    stock=#{stock},
+                </if>
+                renew_at=#{renewAt}
+            </set>
+            where dish_id=#{dishId};
+        </if>
+    </update>
+    <select id="selectAllDishesByMerchantId" resultType="com.test.demo.pojo.Dish">
+        select * from dish
+        where merchant_id=#{merchantId}
+        order by renew_at desc
+    </select>
+    <select id="selectById" resultType="com.test.demo.pojo.Dish">
+        select * from dish where dish_id = #{dishId}
+    </select>
+
+    <!-- 乐观锁扣减：version 不匹配或库存不足都会影响 0 行 -->
+    <update id="deductStock">
+        update dish
+        set stock = stock - #{num},
+            version = version + 1
+        where dish_id = #{dishId}
+          and version = #{version}
+          and stock &gt;= #{num}
+    </update>
+
+    <update id="restoreStock">
+        update dish
+        set stock = stock + #{num},
+            version = version + 1
+        where dish_id = #{dishId}
+    </update>
+
+    <select id="selectByKeywords" resultType="com.test.demo.pojo.DishCard">
+        select d.dish_id, d.dish_name, d.price, d.image, d.tags, d.stock,
+               d.merchant_id, m.merchant_name
+        from dish d
+        left join merchant_expand m on m.merchant_id = d.merchant_id
+        where d.status = 1
+        <if test="keywords != null and keywords.size() > 0">
+            and (
+            <foreach collection="keywords" item="kw" separator=" or ">
+                d.dish_name like concat('%', #{kw}, '%')
+                or d.tags like concat('%', #{kw}, '%')
+            </foreach>
+            )
+        </if>
+        order by d.renew_at desc
+    </select>
+
+    <select id="selectHotDishes" resultType="com.test.demo.pojo.DishCard">
+        select d.dish_id, d.dish_name, d.price, d.image, d.tags, d.stock,
+               d.merchant_id, m.merchant_name, sum(op.dish_num) as qty
+        from order_preview op
+        join dish_order o on o.order_id = op.order_id and o.status in (2, 3, 4)
+        join dish d on d.dish_id = op.dish_id
+        left join merchant_expand m on m.merchant_id = d.merchant_id
+        group by d.dish_id, d.dish_name, d.price, d.image, d.tags, d.stock,
+                 d.merchant_id, m.merchant_name
+        order by qty desc
+        limit #{limit}
+    </select>
+</mapper>

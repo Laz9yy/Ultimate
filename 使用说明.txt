@@ -1,0 +1,31 @@
+﻿项目代码说明
+================
+
+一、环境
+  源码运行：JDK 17+、Maven 3.9+、MySQL 8.x（图片上传可选阿里云 OSS）
+  Docker 运行：Docker Desktop
+
+二、源码启动
+  1. 建库并导入 init.sql：
+     CREATE DATABASE bigworkdemotest CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+     （然后执行根目录 init.sql）
+  2. 复制 config/application.yml.example 为 config/application.yml，填数据库密码；
+     或设置环境变量 DB_PASSWORD 等。
+  3. mvn spring-boot:run
+  4. 访问 http://127.0.0.1:8080/ui/index.html
+
+三、Docker 启动
+  先 mvn clean package，把 target/Demo-0.0.1-SNAPSHOT.jar 复制为根目录 app.jar，
+  再执行 docker compose up -d --build。
+
+四、演示账号
+  学生：李二 / 111111；商家：李大 / 222222
+  骑手：rider01 / 123456；食堂负责人：canteen / canteen@2026
+
+五、目录
+  src/ 后端源码    ui/ 前端    docs/ 开发记录
+  init.sql 建表    Dockerfile / docker-compose.yml 容器配置
+  config/application.yml.example 本地配置模板
+
+说明：本包已剔除 .git、target、.idea、本地密码配置与运行日志；
+      主配置中的密码与密钥已替换为环境变量占位符。

@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.demo.mapper.ReviewMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        insert into review(order_id, user_id, merchant_id, rating, content, created_at)
+        values (#{orderId}, #{userId}, #{merchantId}, #{rating}, #{content}, now())
+    </insert>
+
+    <select id="selectByOrder" resultType="com.test.demo.pojo.Review">
+        select * from review where order_id = #{orderId}
+    </select>
+
+    <select id="selectById" resultType="com.test.demo.pojo.Review">
+        select * from review where id = #{id}
+    </select>
+
+    <select id="selectByMerchant" resultType="com.test.demo.pojo.Review">
+        select r.*, u.username as userName, m.merchant_name as merchantName
+        from review r
+        left join user u on u.id = r.user_id
+        left join merchant_expand m on m.merchant_id = r.merchant_id
+        where r.merchant_id = #{merchantId}
+        order by r.id desc
+        limit #{limit}
+    </select>
+
+    <update id="reply">
+        update review
+        set reply = #{reply}, reply_at = #{replyAt}
+        where id = #{id} and merchant_id = #{merchantId}
+    </update>
+
+    <select id="avgRating" resultType="java.math.BigDecimal">
+        select round(avg(rating), 1) from review where merchant_id = #{merchantId}
+    </select>
+
+    <select id="countByMerchant" resultType="int">
+        select count(*) from review where merchant_id = #{merchantId}
+    </select>
+</mapper>

@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.test.demo.mapper.UserMapper">
+    <insert id="insertUser">
+        insert into user (username, password, image, created_at, updated_at, role_id, wallet) VALUE
+            (#{username},#{password},#{image},#{createdAt},#{updatedAt},#{roleId},#{wallet});
+    </insert>
+    <update id="updateWallet">
+        update user set wallet=#{wallet}
+        where id=#{userId};
+    </update>
+    <update id="updateUser">
+        <if test="id!=null">
+            update user
+            <set>
+                <if test="username!=null">
+                    username=#{username},
+                </if>
+                <if test="password!=null">
+                    password=#{password},
+                </if>
+                <if test="image!=null">
+                    image=#{image},
+                </if>
+                <if test="name!=null">
+                    name=#{name}
+                </if>
+            </set>
+            where id=#{id};
+        </if>
+
+    </update>
+
+    <select id="getByLogin" resultType="com.test.demo.pojo.User">
+        select * from user
+        <where>
+           username=#{username} and password=#{password}
+        </where>
+    </select>
+    <select id="selectMerchantByCondition" resultType="com.test.demo.pojo.MerchantExpand">
+        select * from merchant_expand
+        <where>
+            <if test="merchantName!=null">
+                merchant_name like concat('%',#{merchantName},'%')
+            </if>
+            <if test="merchantRole!=null">
+                and merchant_role=#{merchantRole}
+            </if>
+        </where>
+        order by order_sum desc
+    </select>
+    <select id="selectWalletByUserId" resultType="java.math.BigDecimal">
+        select wallet from user where id=#{userId};
+    </select>
+    <select id="selectById" resultType="com.test.demo.pojo.User">
+        select * from user where id=#{userId};
+    </select>
+
+</mapper>
